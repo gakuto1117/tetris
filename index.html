@@ -24,8 +24,10 @@ function drop(){if(!playing||paused||over)return;let d=0;while(!hit(p,0,1,p.m)){
 function hold(){if(!playing||paused||over||!canH)return;let t=p.t;if(h){p=mk(h);h=t;if(hit(p,0,0,p.m)){end();return}}else{h=t;spawn()}canH=false;update();draw()}
 function end(){playing=false;over=true;overlay(true,'GAME OVER')}
 function tick(t){let dt=t-last;last=t;if(playing&&!paused&&!over){acc+=dt;if(acc>=Math.max(75,800-(level-1)*65)){if(!move(0,1))lock();acc=0}}requestAnimationFrame(tick)}
-$('#start').onclick=function(e){e.preventDefault();start();};
-$('#overlay').onclick=function(e){e.preventDefault();start();};
+function launch(e){if(e){e.preventDefault();e.stopPropagation()}try{start()}catch(err){console.error(err);overlay(true,'ERROR: '+String(err).slice(0,90));}}
+$('#start').onclick=launch;
+$('#overlay').onclick=launch;
+window.addEventListener('error',e=>{console.error(e.error||e.message);overlay(true,'JS ERROR: '+String(e.message).slice(0,90));});
 $('#pause').onclick=()=>{if(!playing||over)return;paused=!paused;overlay(paused,paused?'PAUSED':'');draw()};$('#holdBtn').onclick=hold;
 document.addEventListener('keydown',e=>{let k=e.key;if(['ArrowLeft','ArrowRight','ArrowDown','ArrowUp',' ','z','Z','x','X','c','C','p','P'].includes(k))e.preventDefault();if(k==='ArrowLeft')move(-1,0);else if(k==='ArrowRight')move(1,0);else if(k==='ArrowDown'&&move(0,1)){score++;update()}else if(k==='ArrowUp'||k==='x'||k==='X')rot(1);else if(k==='z'||k==='Z')rot(-1);else if(k===' ')drop();else if(k==='c'||k==='C')hold();else if(k==='p'||k==='P')$('#pause').click()});
 document.querySelectorAll('[data-a]').forEach(q=>q.onclick=()=>{let a=q.dataset.a;if(a==='l')move(-1,0);if(a==='rr')move(1,0);if(a==='d'&&move(0,1)){score++;update()}if(a==='r')rot(1);if(a==='drop')drop()});
